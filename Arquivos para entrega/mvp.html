@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP e Modelagem de Dados | Don’t Touch My Tree</title>
+<style>
+  :root { --bg:#f6f8f4; --card:#ffffff; --txt:#1d2a1f; --muted:#5b6b5e; --accent:#2e7d32; --line:#d9e2d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121a14; --card:#1b261e; --txt:#e8f0e9; --muted:#9fb3a3; --accent:#6fcf76; --line:#2c3d30; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.6; }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:2rem; margin:0 0 4px; color:var(--accent); }
+  h2 { margin-top:40px; border-bottom:2px solid var(--line); padding-bottom:6px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:var(--card); }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--accent); }
+  img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  figure { margin:16px 0; }
+  figcaption { color:var(--muted); font-size:.9rem; margin-top:6px; }
+  code { background:var(--line); padding:1px 6px; border-radius:4px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Don’t Touch My Tree</h1>
+  <p class="sub">MVP (Produto Viável Mínimo) e modelagem de dados · Práticas de Extensão · UniFil</p>
+
+  <h2>O jogo</h2>
+  <p>Em <strong>Don’t Touch My Tree</strong> o jogador assume o papel do <strong>Curupira</strong>, que precisa proteger a floresta e os animais que vivem nela da invasão de lenhadores. É preciso criar estratégias, posicionar plantas e animais nos locais certos, explorar o mapa e impedir o avanço dos inimigos. A cada nova onda os lenhadores ficam mais numerosos e mais fortes, e os últimos inimigos são os mais perigosos.</p>
+
+  <h2>MVP: funcionalidades essenciais</h2>
+  <p>O MVP entrega o ciclo principal do jogo: escolher uma fase, montar a defesa, enfrentar as ondas de lenhadores e evoluir com melhorias. A mecânica é rejogável, permitindo múltiplas partidas.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Funcionalidade</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td>Iniciar jogo e selecionar fase</td><td>O jogador inicia o jogo e escolhe a fase em que deseja jogar.</td></tr>
+        <tr><td>Posicionar plantas e animais</td><td>Distribuição de árvores e animais pelo mapa para formar a defesa da floresta, gastando moedas.</td></tr>
+        <tr><td>Iniciar onda de lenhadores</td><td>O jogador dispara a onda de inimigos; cada onda é maior e mais difícil que a anterior.</td></tr>
+        <tr><td>Movimentar o Curupira</td><td>Controle do Curupira pelo mapa durante a partida.</td></tr>
+        <tr><td>Pausar, retomar e reiniciar partida</td><td>Interromper a partida, continuar de onde parou ou recomeçar a fase.</td></tr>
+        <tr><td>Comprar melhorias</td><td>Uso das moedas para melhorar a proteção ou os ataques dos defensores.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Diagrama Entidade-Relacionamento (DER)</h2>
+  <figure>
+    <img src="DER_dont_touch_my_tree.png" alt="Diagrama Entidade-Relacionamento do jogo Don’t Touch My Tree">
+    <figcaption>DER do jogo (notação pé de galinha). <a href="DER_dont_touch_my_tree.pdf">Baixar em PDF</a>.</figcaption>
+  </figure>
+
+  <div class="card">
+    <p><strong>Sobre o modelo.</strong> O jogo é estático e roda inteiramente no navegador (Godot exportado em HTML5, hospedado no GitHub Pages), sem servidor, banco de dados remoto ou login. Por isso o DER representa o <strong>modelo de dados do jogo</strong>: as entidades que existem, seus atributos e como se relacionam. No Godot, o catálogo (fases, ondas, defensores, lenhadores e melhorias) fica em arquivos de recurso do projeto, o estado da partida fica em memória e o progresso (fases concluídas e melhor pontuação) é salvo localmente no navegador.</p>
+  </div>
+
+  <h2>Entidades do modelo</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Grupo</th><th>Entidades</th><th>Papel no MVP</th></tr></thead>
+      <tbody>
+        <tr><td>Fases</td><td><code>fase</code>, <code>progresso_fase</code></td><td>Seleção de fase e progresso salvo localmente.</td></tr>
+        <tr><td>Partida</td><td><code>partida</code>, <code>curupira_partida</code></td><td>Estado da partida (em andamento, pausada, vitória ou derrota), onda atual, moedas, pontuação e posição do Curupira.</td></tr>
+        <tr><td>Defesa</td><td><code>tipo_defensor</code>, <code>defensor_posicionado</code></td><td>Catálogo de plantas e animais e o que foi posicionado no mapa.</td></tr>
+        <tr><td>Ondas</td><td><code>onda</code>, <code>onda_lenhador</code>, <code>tipo_lenhador</code>, <code>onda_partida</code></td><td>Composição de cada onda, tipos de lenhadores (incluindo chefes) e ondas já disparadas.</td></tr>
+        <tr><td>Melhorias</td><td><code>melhoria</code>, <code>compra_melhoria</code></td><td>Melhorias de proteção e de ataque e as compras feitas na partida.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
